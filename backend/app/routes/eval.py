@@ -1,6 +1,5 @@
 """Eval routes — trigger RAGAS evaluation and retrieve results."""
 
-import json
 import logging
 from pathlib import Path
 
@@ -9,12 +8,10 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.models.db import get_db
+from app.auth import current_user
 
 router = APIRouter(prefix="/eval", tags=["evaluation"])
 logger = logging.getLogger(__name__)
-
-RESULTS_FILE = Path("/tmp/ragas_results.json")
-
 
 class EvalStatus(BaseModel):
     status: str            # idle | running | complete | error
@@ -28,25 +25,21 @@ class EvalTriggerResponse(BaseModel):
 
 
 # In-memory state (simple for free-tier single instance)
-_eval_state = {"status": "idle", "message": "No evaluation run yet", "results": None}
+_eval_states: dict[str, dict] = {}
 
 
-def _run_eval_background(db_url: str):
+def _run_eval_background(db_url: str, user: str):
     """Background task: run full RAGAS eval pipeline."""
-    global _eval_state
-    _eval_state = {"status": "running", "message": "Evaluation in progress...", "results": None}
+    _eval_states[user] = {"status": "running", "message": "Evaluation in progress...", "results": None}
 
     try:
         import sys
         sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
         from tests.eval.ragas_pipeline import run_full_eval
-        results = run_full_eval(db_url)
+        results = run_full_eval(db_url, user)
 
-        # Save to disk for persistence
-        RESULTS_FILE.write_text(json.dumps(results, indent=2))
-
-        _eval_state = {
+        _eval_states[user] = {
             "status": "complete",
             "message": f"Evaluation complete — {results.get('questions_evaluated', 0)} questions evaluated",
             "results": results,
@@ -55,7 +48,7 @@ def _run_eval_background(db_url: str):
 
     except Exception as e:
         logger.error(f"RAGAS eval failed: {e}")
-        _eval_state = {
+        _eval_states[user] = {
             "status": "error",
             "message": f"Evaluation failed: {str(e)}",
             "results": None,
@@ -63,15 +56,16 @@ def _run_eval_background(db_url: str):
 
 
 @router.post("/run", response_model=EvalTriggerResponse)
-def trigger_eval(background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+def trigger_eval(background_tasks: BackgroundTasks, db: Session = Depends(get_db), user: str = Depends(current_user)):
     """Trigger a RAGAS evaluation run in the background."""
-    if _eval_state["status"] == "running":
+    if _eval_states.get(user, {}).get("status") == "running":
         raise HTTPException(status_code=409, detail="Evaluation already running")
 
     from app.config import get_settings
     settings = get_settings()
 
-    background_tasks.add_task(_run_eval_background, settings.database_url)
+    _eval_states[user] = {"status": "running", "message": "Evaluation in progress...", "results": None}
+    background_tasks.add_task(_run_eval_background, settings.database_url, user)
 
     return EvalTriggerResponse(
         message="Evaluation started in background. Poll /api/eval/status for results.",
@@ -80,27 +74,15 @@ def trigger_eval(background_tasks: BackgroundTasks, db: Session = Depends(get_db
 
 
 @router.get("/status", response_model=EvalStatus)
-def get_eval_status():
+def get_eval_status(user: str = Depends(current_user)):
     """Get current evaluation status and results."""
-    state = dict(_eval_state)
-
-    # Load from disk if available and not in memory
-    if state["results"] is None and RESULTS_FILE.exists():
-        try:
-            state["results"] = json.loads(RESULTS_FILE.read_text())
-            state["status"] = "complete"
-            state["message"] = "Previous evaluation results loaded"
-        except Exception:
-            pass
-
-    return EvalStatus(**state)
+    return EvalStatus(**_eval_states.get(user, {"status": "idle", "message": "No evaluation run yet", "results": None}))
 
 
 @router.delete("/results")
-def clear_results():
+def clear_results(user: str = Depends(current_user)):
     """Clear evaluation results."""
-    global _eval_state
-    _eval_state = {"status": "idle", "message": "Results cleared", "results": None}
-    if RESULTS_FILE.exists():
-        RESULTS_FILE.unlink()
+    if _eval_states.get(user, {}).get("status") == "running":
+        raise HTTPException(status_code=409, detail="Cannot clear a running evaluation")
+    _eval_states[user] = {"status": "idle", "message": "Results cleared", "results": None}
     return {"message": "Results cleared"}

@@ -17,7 +17,10 @@ def retrieve_similar_chunks(
     query: str,
     document_ids: list[UUID] | None = None,
     top_k: int | None = None,
+    owner_id: str | None = None,
 ) -> list[SourceChunk]:
+    if not owner_id:
+        raise ValueError("Document retrieval requires an owner")
     top_k = top_k or settings.max_retrieval_results
 
     query_embedding = generate_query_embedding(query)
@@ -40,12 +43,13 @@ def retrieve_similar_chunks(
         FROM document_chunks dc
         JOIN documents d ON d.id = dc.document_id
         WHERE d.status = 'ready'
+        AND d.owner_id = :owner_id
         {filter_clause}
         ORDER BY dc.embedding <=> '{embedding_str}'::vector
         LIMIT {top_k}
     """)
 
-    results = db.execute(sql).fetchall()
+    results = db.execute(sql, {"owner_id": owner_id}).fetchall()
 
     return [
         SourceChunk(

@@ -48,7 +48,7 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-6">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center animate-fade-in">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-500/10 flex items-center justify-center mb-4">
@@ -56,7 +56,7 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
             </div>
             <h2 className="font-display text-2xl text-ink-800 mb-2">Ask your documents</h2>
             <p className="text-sm text-ink-400 max-w-sm">
-              Upload documents on the left, then ask questions. I'll find answers with source citations.
+              Upload a document, then ask questions. I'll find answers with source citations.
             </p>
           </div>
         )}
@@ -75,9 +75,9 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
 
             <div
               className={clsx(
-                'max-w-[75%] rounded-2xl px-4 py-3',
+                'max-w-[88%] sm:max-w-[75%] rounded-2xl px-4 py-3',
                 msg.role === 'user'
-                  ? 'bg-ink-800 text-ink-50'
+                  ? 'bg-amber-50 border border-amber-100 text-ink-800'
                   : 'bg-white border border-ink-100 shadow-sm'
               )}
             >
@@ -141,7 +141,7 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
       </div>
 
       {/* Input bar */}
-      <div className="border-t border-ink-100 bg-white/80 backdrop-blur-sm p-4">
+      <div className="border-t border-ink-100 bg-white/90 backdrop-blur-sm p-3 sm:p-4">
         <div className="flex items-end gap-3 max-w-3xl mx-auto">
           <textarea
             ref={inputRef}
@@ -158,7 +158,7 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
             className={clsx(
               'flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200',
               input.trim() && !loading
-                ? 'bg-ink-800 text-white hover:bg-ink-700 active:scale-95'
+                ? 'bg-amber-500 text-white hover:bg-amber-400 active:scale-95 shadow-[0_6px_16px_rgba(232,150,30,0.22)]'
                 : 'bg-ink-100 text-ink-300 cursor-not-allowed'
             )}
           >

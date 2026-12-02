@@ -4,7 +4,7 @@ from langchain.tools import tool
 from sqlalchemy.orm import Session
 
 
-def make_export_tool(db: Session, document_ids: list[str] | None = None):
+def make_export_tool(db: Session, document_ids: list[str] | None = None, owner_id: str | None = None):
     """Factory that returns an export tool bound to a db session."""
 
     @tool
@@ -23,7 +23,7 @@ def make_export_tool(db: Session, document_ids: list[str] | None = None):
         from datetime import datetime
 
         # Get documents
-        query = db.query(Document).filter(Document.status == "ready")
+        query = db.query(Document).filter(Document.status == "ready", Document.owner_id == owner_id)
         if document_ids:
             doc_uuids = [UUID(d) for d in document_ids]
             query = query.filter(Document.id.in_(doc_uuids))

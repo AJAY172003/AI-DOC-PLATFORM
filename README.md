@@ -58,8 +58,17 @@ A production-grade, AI-native document Q&A platform with RAG pipelines, agentic 
 ### 1. Supabase Setup
 
 - Create a new project at supabase.com
-- Go to SQL Editor and run the migration in `backend/migrations/001_init.sql`
+- Go to SQL Editor and run the migrations in `backend/migrations/` in numerical order.
 - Copy your project URL and anon key from Settings > API
+
+### Google sign-in
+
+1. In Google Cloud, configure the OAuth consent screen and create an OAuth client ID of type **Web application**. Add your frontend origins (for example `http://localhost:5173` and your Vercel URL) to its authorized JavaScript origins. Add test users while the consent screen is in testing mode.
+2. Set `GOOGLE_CLIENT_ID` on the backend and `VITE_GOOGLE_CLIENT_ID` on the frontend to that same client ID. The frontend variable is embedded at build time, so redeploy the frontend after changing it. No client secret is needed for this flow.
+3. Apply `backend/migrations/003_google_auth.sql` before deploying the updated backend. It enables row-level security to block direct anonymous access via Supabase; the backend database role must bypass RLS because the backend performs the ownership checks.
+4. Existing documents, chat messages, and metrics remain in the database but are unowned and inaccessible to accounts. Assign their `owner_id` to the intended Google account's stable `sub` identifier only if you want to migrate them.
+
+Sessions last until the Google ID token expires or the user signs out; users then sign in again. Evaluation results are stored in memory per user and are lost on backend restart.
 
 ### 2. Backend Setup
 

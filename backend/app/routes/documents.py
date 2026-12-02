@@ -8,6 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.models.db import Document, get_db
+from app.auth import current_user
 from app.models.schemas import DocumentListItem, DocumentUploadResponse
 from app.services.ingestion import ingest_document_sync
 
@@ -21,6 +22,7 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 async def upload_document(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
+    user: str = Depends(current_user),
 ):
     """Upload a document — triggers ingestion pipeline."""
     # Validate file type
@@ -39,6 +41,7 @@ async def upload_document(
     # Create document record
     doc = Document(
         id=uuid.uuid4(),
+        owner_id=user,
         filename=file.filename,
         file_type=ext,
         file_size=len(file_bytes),
@@ -72,25 +75,25 @@ async def upload_document(
 
 
 @router.get("/", response_model=list[DocumentListItem])
-def list_documents(db: Session = Depends(get_db)):
+def list_documents(db: Session = Depends(get_db), user: str = Depends(current_user)):
     """List all uploaded documents."""
-    docs = db.query(Document).order_by(Document.created_at.desc()).all()
+    docs = db.query(Document).filter(Document.owner_id == user).order_by(Document.created_at.desc()).all()
     return docs
 
 
 @router.get("/{document_id}", response_model=DocumentListItem)
-def get_document(document_id: uuid.UUID, db: Session = Depends(get_db)):
+def get_document(document_id: uuid.UUID, db: Session = Depends(get_db), user: str = Depends(current_user)):
     """Get a single document by ID."""
-    doc = db.query(Document).filter(Document.id == document_id).first()
+    doc = db.query(Document).filter(Document.id == document_id, Document.owner_id == user).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
     return doc
 
 
 @router.delete("/{document_id}")
-def delete_document(document_id: uuid.UUID, db: Session = Depends(get_db)):
+def delete_document(document_id: uuid.UUID, db: Session = Depends(get_db), user: str = Depends(current_user)):
     """Delete a document and all its chunks."""
-    doc = db.query(Document).filter(Document.id == document_id).first()
+    doc = db.query(Document).filter(Document.id == document_id, Document.owner_id == user).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
 

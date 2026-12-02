@@ -51,9 +51,10 @@ export function DashboardPage() {
     }));
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-6 animate-fade-in">
+    <div className="max-w-5xl mx-auto py-6 sm:py-8 px-4 sm:px-6 animate-fade-in">
+      <p className="text-xs font-medium tracking-[0.16em] uppercase text-amber-600 mb-2">Workspace insights</p>
       <h1 className="font-display text-3xl text-ink-800 mb-2">Dashboard</h1>
-      <p className="text-sm text-ink-400 mb-8">
+      <p className="text-sm text-ink-400 mb-6 sm:mb-8">
         Monitor your AI usage — tokens, costs, latency, and operational metrics.
       </p>
 
@@ -64,7 +65,7 @@ export function DashboardPage() {
       {recent.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Tokens by operation */}
-          <div className="bg-white rounded-xl border border-ink-100 p-5">
+            <div className="bg-white rounded-2xl border border-ink-100 p-4 sm:p-5 shadow-[0_10px_30px_rgba(42,38,34,0.03)]">
             <h3 className="text-sm font-medium text-ink-600 mb-4">Tokens by Operation</h3>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={barData}>
@@ -81,10 +82,10 @@ export function DashboardPage() {
                 />
                 <Tooltip
                   contentStyle={{
-                    background: '#2a2622',
-                    border: 'none',
+                    background: '#ffffff',
+                    border: '1px solid #eae8e1',
                     borderRadius: 8,
-                    color: '#eae8e1',
+                    color: '#3d3832',
                     fontSize: 12,
                   }}
                 />
@@ -94,7 +95,7 @@ export function DashboardPage() {
           </div>
 
           {/* Latency trend */}
-          <div className="bg-white rounded-xl border border-ink-100 p-5">
+            <div className="bg-white rounded-2xl border border-ink-100 p-4 sm:p-5 shadow-[0_10px_30px_rgba(42,38,34,0.03)]">
             <h3 className="text-sm font-medium text-ink-600 mb-4">Latency Trend (ms)</h3>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={latencyData}>
@@ -111,10 +112,10 @@ export function DashboardPage() {
                 />
                 <Tooltip
                   contentStyle={{
-                    background: '#2a2622',
-                    border: 'none',
+                    background: '#ffffff',
+                    border: '1px solid #eae8e1',
                     borderRadius: 8,
-                    color: '#eae8e1',
+                    color: '#3d3832',
                     fontSize: 12,
                   }}
                 />
@@ -130,7 +131,7 @@ export function DashboardPage() {
           </div>
 
           {/* Recent calls table */}
-          <div className="bg-white rounded-xl border border-ink-100 p-5 lg:col-span-2">
+          <div className="bg-white rounded-2xl border border-ink-100 p-4 sm:p-5 lg:col-span-2 shadow-[0_10px_30px_rgba(42,38,34,0.03)]">
             <h3 className="text-sm font-medium text-ink-600 mb-4">Recent LLM Calls</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">

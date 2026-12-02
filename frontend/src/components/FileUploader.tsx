@@ -34,7 +34,7 @@ export function FileUploader({ onUpload, uploading }: FileUploaderProps) {
     <div
       {...getRootProps()}
       className={clsx(
-        'relative border-2 border-dashed rounded-2xl p-8 transition-all duration-300 cursor-pointer group',
+        'relative border-2 border-dashed rounded-xl p-5 transition-all duration-300 cursor-pointer group',
         isDragActive
           ? 'border-amber-400 bg-amber-400/5 scale-[1.01]'
           : 'border-ink-200 hover:border-ink-400 hover:bg-ink-100/50',
@@ -45,11 +45,11 @@ export function FileUploader({ onUpload, uploading }: FileUploaderProps) {
 
       <div className="flex flex-col items-center gap-3 text-center">
         {uploading ? (
-          <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
+          <Loader2 className="w-7 h-7 text-amber-500 animate-spin" />
         ) : isDragActive ? (
-          <FileText className="w-8 h-8 text-amber-500 animate-pulse-soft" />
+          <FileText className="w-7 h-7 text-amber-500 animate-pulse-soft" />
         ) : (
-          <Upload className="w-8 h-8 text-ink-400 group-hover:text-ink-600 transition-colors" />
+          <Upload className="w-7 h-7 text-ink-400 group-hover:text-ink-600 transition-colors" />
         )}
 
         <div>

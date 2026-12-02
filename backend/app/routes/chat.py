@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.models.db import ChatMessage, get_db
+from app.auth import current_user
 from app.models.schemas import ChatRequest, ChatResponse, GuardrailResult
 from app.services.guardrails import run_guardrails
 from app.services.llm import generate_response
@@ -28,7 +29,7 @@ Rules:
 
 
 @router.post("/", response_model=ChatResponse)
-def chat(request: ChatRequest, db: Session = Depends(get_db)):
+def chat(request: ChatRequest, db: Session = Depends(get_db), user: str = Depends(current_user)):
     """RAG Q&A — retrieves chunks, generates answer, runs guardrails."""
 
     # 1. Vector search for relevant chunks
@@ -36,6 +37,7 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
         db=db,
         query=request.question,
         document_ids=request.document_ids,
+        owner_id=user,
     )
 
     if not sources:
@@ -72,6 +74,7 @@ Answer based only on the context above. Reference your sources."""
         system_instruction=RAG_SYSTEM_PROMPT,
         db=db,
         operation="rag_chat",
+        owner_id=user,
     )
     answer = result["text"]
 
@@ -95,9 +98,10 @@ Answer based only on the context above. Reference your sources."""
         logger.warning(f"Safety flag triggered for query: '{request.question[:60]}'")
 
     # 5. Save chat messages with guardrail metadata
-    user_msg = ChatMessage(role="user", content=request.question)
+    user_msg = ChatMessage(role="user", content=request.question, owner_id=user)
     assistant_msg = ChatMessage(
         role="assistant",
+        owner_id=user,
         content=answer,
         sources=json.dumps([str(s.chunk_id) for s in sources]),
         relevance_score=guardrail.relevance_score,

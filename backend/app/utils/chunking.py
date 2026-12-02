@@ -20,12 +20,11 @@ def chunk_text(
     while start < len(text):
         end = start + chunk_size
 
-        # Try to break at sentence boundary
+        # Try to break at sentence boundary (only if it leaves a chunk larger than overlap)
         if end < len(text):
-            # Look for the last period, newline, or sentence-ending punctuation
             for sep in [". ", ".\n", "\n\n", "\n", "? ", "! "]:
                 last_sep = text[start:end].rfind(sep)
-                if last_sep != -1:
+                if last_sep != -1 and last_sep + len(sep) > chunk_overlap:
                     end = start + last_sep + len(sep)
                     break
 
@@ -38,9 +37,11 @@ def chunk_text(
             })
             chunk_index += 1
 
-        start = end - chunk_overlap
-        if start >= len(text):
+        if end >= len(text):
             break
+
+        next_start = end - chunk_overlap
+        start = next_start if next_start > start else end
 
     return chunks
 

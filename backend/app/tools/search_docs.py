@@ -4,7 +4,7 @@ from langchain.tools import tool
 from sqlalchemy.orm import Session
 
 
-def make_search_tool(db: Session, document_ids: list[str] | None = None):
+def make_search_tool(db: Session, document_ids: list[str] | None = None, owner_id: str | None = None):
     """Factory that returns a search tool bound to a db session."""
 
     @tool
@@ -25,6 +25,7 @@ def make_search_tool(db: Session, document_ids: list[str] | None = None):
             query=query,
             document_ids=doc_uuids,
             top_k=5,
+            owner_id=owner_id,
         )
 
         if not chunks:

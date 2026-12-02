@@ -120,9 +120,9 @@ export function EvalPage() {
   const gConfig = grade ? gradeConfig(grade) : null;
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-6 animate-fade-in">
+    <div className="max-w-5xl mx-auto py-6 sm:py-8 px-4 sm:px-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-start justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6 sm:mb-8">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <FlaskConical className="w-5 h-5 text-indigo-500" />
@@ -132,11 +132,11 @@ export function EvalPage() {
             RAGAS-powered quality measurement — 4 metrics, automated, over your real documents.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 w-full sm:w-auto">
           {results && (
             <button
               onClick={handleClear}
-              className="flex items-center gap-1.5 px-3 py-2 text-sm text-ink-400 hover:text-red-400 border border-ink-200 rounded-xl hover:border-red-200 transition-all"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 py-2 text-sm text-ink-400 hover:text-red-400 border border-ink-200 rounded-xl hover:border-red-200 transition-all"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Clear
@@ -146,7 +146,7 @@ export function EvalPage() {
             onClick={handleRun}
             disabled={running}
             className={clsx(
-              'flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl transition-all',
+              'flex-1 sm:flex-none justify-center flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-xl transition-all',
               running
                 ? 'bg-ink-100 text-ink-400 cursor-not-allowed'
                 : 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95'
@@ -162,7 +162,7 @@ export function EvalPage() {
 
       {/* Status banner */}
       <div className={clsx(
-        'flex items-center gap-3 p-4 rounded-xl mb-8 border',
+        'flex flex-wrap items-center gap-3 p-4 rounded-xl mb-6 sm:mb-8 border',
         status === 'complete' ? 'bg-emerald-50 border-emerald-100' :
         status === 'running' ? 'bg-blue-50 border-blue-100' :
         status === 'error' ? 'bg-red-50 border-red-100' :
@@ -174,7 +174,7 @@ export function EvalPage() {
         {status === 'idle' && <Clock className="w-4 h-4 text-ink-400 flex-shrink-0" />}
         <p className="text-sm text-ink-600">{message}</p>
         {results && (
-          <span className="ml-auto text-xs text-ink-400 font-mono">
+          <span className="sm:ml-auto text-xs text-ink-400 font-mono">
             {results.questions_evaluated} questions · {results.elapsed_seconds}s
           </span>
         )}
@@ -257,7 +257,7 @@ export function EvalPage() {
                   <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 10, fill: '#9a8f78' }} axisLine={false} tickLine={false} />
                   <Tooltip
                     formatter={(v: any) => [`${v}%`, 'Score']}
-                    contentStyle={{ background: '#2a2622', border: 'none', borderRadius: 8, color: '#eae8e1', fontSize: 12 }}
+                    contentStyle={{ background: '#ffffff', border: '1px solid #eae8e1', borderRadius: 8, color: '#3d3832', fontSize: 12 }}
                   />
                   <Bar dataKey="score" radius={[0, 6, 6, 0]}>
                     {barData.map((entry, i) => (

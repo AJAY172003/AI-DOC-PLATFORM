@@ -4,7 +4,7 @@ from langchain.tools import tool
 from sqlalchemy.orm import Session
 
 
-def make_compare_tool(db: Session, document_ids: list[str] | None = None):
+def make_compare_tool(db: Session, document_ids: list[str] | None = None, owner_id: str | None = None):
     """Factory that returns a compare tool bound to a db session."""
 
     @tool
@@ -23,7 +23,7 @@ def make_compare_tool(db: Session, document_ids: list[str] | None = None):
         from uuid import UUID
 
         # Get available documents
-        query = db.query(Document).filter(Document.status == "ready")
+        query = db.query(Document).filter(Document.status == "ready", Document.owner_id == owner_id)
         if document_ids:
             doc_uuids = [UUID(d) for d in document_ids]
             query = query.filter(Document.id.in_(doc_uuids))
@@ -40,6 +40,7 @@ def make_compare_tool(db: Session, document_ids: list[str] | None = None):
             query=comparison_query,
             document_ids=doc_uuids_for_retrieval,
             top_k=8,
+            owner_id=owner_id,
         )
 
         if not chunks:

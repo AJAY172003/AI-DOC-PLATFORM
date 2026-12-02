@@ -6,14 +6,29 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+api.interceptors.request.use((config) => {
+  const token = sessionStorage.getItem('docmind_google_token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+api.interceptors.response.use(undefined, (error) => {
+  if (error.response?.status === 401) {
+    sessionStorage.removeItem('docmind_google_token');
+    window.dispatchEvent(new Event('docmind-session-expired'));
+  }
+  return Promise.reject(error);
+});
+
 // ── Documents ──
 
 export async function uploadDocument(file: File): Promise<DocumentItem> {
   const formData = new FormData();
   formData.append('file', file);
-  const { data } = await axios.post<DocumentItem>(
-    `${import.meta.env.VITE_API_URL}/documents/upload`,
+  const { data } = await api.post<DocumentItem>(
+    '/documents/upload',
     formData,
+    { headers: { 'Content-Type': 'multipart/form-data' } },
   );
   return data;
 }

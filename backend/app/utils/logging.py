@@ -37,10 +37,11 @@ class LLMCallLog:
             (self.output_tokens / 1_000_000) * OUTPUT_COST_PER_M
         )
 
-    def save(self, db: Session):
+    def save(self, db: Session, owner_id: str):
         """Persist the metric to the database."""
         self.calculate_cost()
         metric = LLMMetric(
+            owner_id=owner_id,
             operation=self.operation,
             model=self.model,
             input_tokens=self.input_tokens,

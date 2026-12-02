@@ -30,6 +30,7 @@ class Document(Base):
     __tablename__ = "documents"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_id = Column(String(255), nullable=False, index=True)
     filename = Column(String(255), nullable=False)
     file_type = Column(String(50), nullable=False)
     file_size = Column(Integer, nullable=False)
@@ -61,6 +62,7 @@ class ChatMessage(Base):
     __tablename__ = "chat_messages"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_id = Column(String(255), nullable=False, index=True)
     role = Column(String(20), nullable=False)       # user / assistant
     content = Column(Text, nullable=False)
     sources = Column(Text, nullable=True)           # JSON array of chunk IDs
@@ -74,6 +76,7 @@ class LLMMetric(Base):
     __tablename__ = "llm_metrics"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_id = Column(String(255), nullable=False, index=True)
     operation = Column(String(100), nullable=False)
     model = Column(String(100), nullable=False)
     input_tokens = Column(Integer, default=0)

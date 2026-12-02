@@ -5,7 +5,7 @@ import sys, json, os, time
 from dotenv import load_dotenv
 load_dotenv()
 
-def run_full_eval(database_url):
+def run_full_eval(database_url, owner_id):
     from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
     from ragas import evaluate
     from ragas.metrics import faithfulness, answer_relevancy
@@ -30,7 +30,7 @@ def run_full_eval(database_url):
     run_config = RunConfig(max_workers=1, timeout=120, max_retries=3)
 
     db = sessionmaker(bind=create_engine(database_url))()
-    doc_count = db.query(Document).filter(Document.status == "ready").count()
+    doc_count = db.query(Document).filter(Document.status == "ready", Document.owner_id == owner_id).count()
     if doc_count == 0:
         db.close()
         return {"error": "No ready documents", "questions_evaluated": 0}
@@ -43,7 +43,7 @@ def run_full_eval(database_url):
     questions, answers, contexts, ground_truths = [], [], [], []
     for item in QUESTIONS:
         try:
-            chunks = retrieve_similar_chunks(db=db, query=item["question"], top_k=3)
+            chunks = retrieve_similar_chunks(db=db, query=item["question"], top_k=3, owner_id=owner_id)
             if not chunks:
                 continue
             ctx = [c.content for c in chunks]
@@ -71,4 +71,4 @@ def run_full_eval(database_url):
 
 if __name__ == "__main__":
     db_url = os.getenv("DATABASE_URL")
-    print(json.dumps(run_full_eval(db_url), indent=2))
+    print(json.dumps(run_full_eval(db_url, os.environ["EVAL_OWNER_ID"]), indent=2))

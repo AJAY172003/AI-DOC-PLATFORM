@@ -20,6 +20,7 @@ def generate_response(
     system_instruction: str | None = None,
     db: Session | None = None,
     operation: str = "chat",
+    owner_id: str | None = None,
 ) -> dict:
     """
     Generate a response from Gemini.
@@ -31,7 +32,10 @@ def generate_response(
     )
 
     with track_llm_call(operation=operation, model=settings.gemini_model) as log:
-        response = model.generate_content(prompt)
+        response = model.generate_content(
+            prompt,
+            request_options={"retry": None, "timeout": 30},
+        )
 
         # Extract token counts from usage metadata
         usage = response.usage_metadata
@@ -41,7 +45,7 @@ def generate_response(
 
     # Save metrics if db session provided
     if db:
-        log.save(db)
+        log.save(db, owner_id)
 
     return {
         "text": response.text,

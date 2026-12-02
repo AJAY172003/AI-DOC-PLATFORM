@@ -81,7 +81,7 @@ def run_eval():
         print(f"Evaluating: {question[:60]}...")
 
         # Retrieve context
-        chunks = retrieve_similar_chunks(db=db, query=question, top_k=5)
+        chunks = retrieve_similar_chunks(db=db, query=question, top_k=5, owner_id=os.environ["EVAL_OWNER_ID"])
         if not chunks:
             print("  → Skipped (no documents uploaded)")
             continue

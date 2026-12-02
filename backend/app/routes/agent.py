@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.models.db import get_db
+from app.auth import current_user
 from app.services.agent import run_agent
 
 router = APIRouter(prefix="/agent", tags=["agent"])
@@ -30,7 +31,7 @@ class AgentResponse(BaseModel):
 
 
 @router.post("/", response_model=AgentResponse)
-def agent_chat(request: AgentRequest, db: Session = Depends(get_db)):
+def agent_chat(request: AgentRequest, db: Session = Depends(get_db), user: str = Depends(current_user)):
     """
     Agentic Q&A endpoint. The agent decides which tools to use:
     - search_documents: semantic vector search
@@ -42,6 +43,7 @@ def agent_chat(request: AgentRequest, db: Session = Depends(get_db)):
         db=db,
         question=request.question,
         document_ids=request.document_ids,
+        owner_id=user,
     )
 
     return AgentResponse(

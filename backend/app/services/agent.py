@@ -57,11 +57,14 @@ def run_agent(
     db: Session,
     question: str,
     document_ids: list[UUID] | None = None,
+    owner_id: str | None = None,
 ) -> dict:
     """
     Run the LangChain ReAct agent with all tools.
     Returns dict with answer, tool_calls, and metadata.
     """
+    if not owner_id:
+        raise ValueError("Agent requires an owner")
     import time
     start = time.time()
 
@@ -69,10 +72,10 @@ def run_agent(
 
     # Build tools bound to this db session + document scope
     tools = [
-        make_search_tool(db, doc_id_strs),
-        make_summarize_tool(db, doc_id_strs),
-        make_compare_tool(db, doc_id_strs),
-        make_export_tool(db, doc_id_strs),
+        make_search_tool(db, doc_id_strs, owner_id),
+        make_summarize_tool(db, doc_id_strs, owner_id),
+        make_compare_tool(db, doc_id_strs, owner_id),
+        make_export_tool(db, doc_id_strs, owner_id),
     ]
 
     # Gemini LLM via LangChain
