@@ -8,7 +8,7 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { id: 'chat', label: 'RAG Chat', icon: MessageSquare },
+  { id: 'chat', label: 'Chat', icon: MessageSquare },
   { id: 'agent', label: 'Agent', icon: Bot },
   { id: 'documents', label: 'Documents', icon: FileText },
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
@@ -35,12 +35,12 @@ export function SidebarNav({ activeTab, onTabChange }: SidebarNavProps) {
             : 'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200',
           isActive
             ? mobile
-              ? 'text-amber-600'
-              : 'bg-amber-500 text-white shadow-[0_4px_12px_rgba(232,150,30,0.22)]'
-            : 'text-ink-500 hover:text-ink-700 hover:bg-ink-100'
+              ? 'text-[#4d7258]'
+              : 'bg-[#edf3ed] text-[#45634d]'
+            : 'text-[#778179] hover:text-[#35483a] hover:bg-[#f5f7f4]'
         )}
       >
-        {mobile && isActive && <span className="absolute top-0 h-0.5 w-7 rounded-full bg-amber-400" />}
+        {mobile && isActive && <span className="absolute top-0 h-0.5 w-7 rounded-full bg-[#71947a]" />}
         <Icon className={clsx(mobile ? 'w-4 h-4' : 'w-4 h-4')} />
         <span className={mobile ? 'truncate max-w-full px-1' : ''}>{item.label}</span>
       </button>

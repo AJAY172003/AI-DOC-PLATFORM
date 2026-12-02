@@ -34,6 +34,7 @@ export function DocumentsPage() {
           selectedIds={[]}
           onToggleSelect={() => {}}
           onDelete={remove}
+          selectable={false}
         />
       )}
     </div>

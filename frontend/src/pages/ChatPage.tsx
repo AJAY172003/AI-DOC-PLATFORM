@@ -43,7 +43,7 @@ export function ChatPage() {
             <PanelLeftOpen className="w-3.5 h-3.5" /> Documents
           </button>
         </div>
-        <div className="flex-1 min-h-0"><ChatWindow messages={messages} loading={loading} onSend={handleSend} /></div>
+        <div className="flex-1 min-h-0"><ChatWindow messages={messages} loading={loading} onSend={handleSend} readyCount={documents.filter((doc) => doc.status === 'ready').length} selectedCount={selectedDocIds.length} /></div>
       </div>
 
       {documentsOpen && (

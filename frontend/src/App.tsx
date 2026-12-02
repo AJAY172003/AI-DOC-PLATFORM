@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LogOut, Sparkles } from 'lucide-react';
+import { BookOpen, LogOut } from 'lucide-react';
 import { GoogleLogin } from './components/GoogleLogin';
 import { SidebarNav } from './components/SidebarNav';
 import { ChatPage } from './pages/ChatPage';
@@ -29,22 +29,18 @@ export default function App() {
   if (!token) return <GoogleLogin onLogin={login} />;
 
   return (
-    <div className="h-[100dvh] flex flex-col overflow-hidden bg-ink-50">
-      <div className="grain-overlay" />
+    <div className="h-[100dvh] flex flex-col overflow-hidden bg-[#f7f8f6]">
 
       {/* Top bar */}
-      <header className="flex-shrink-0 min-h-16 border-b border-ink-100/80 bg-white/90 backdrop-blur-md flex items-center px-4 sm:px-6 z-10 gap-4 shadow-[0_1px_0_rgba(42,38,34,0.03)]">
+      <header className="flex-shrink-0 h-16 border-b border-[#e9ede8] bg-white flex items-center px-4 sm:px-6 z-10 gap-4">
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center shadow-[0_8px_18px_rgba(245,166,35,0.25)]">
-            <Sparkles className="w-4 h-4 text-white" />
+          <div className="w-9 h-9 rounded-lg bg-[#c9875a] flex items-center justify-center">
+            <BookOpen className="w-[18px] h-[18px] text-white" />
           </div>
           <div>
-            <h1 className="font-display text-xl leading-none text-ink-800 tracking-tight">DocMind</h1>
-            <p className="hidden sm:block text-[11px] text-ink-400 mt-1">Document intelligence workspace</p>
+            <h1 className="font-body font-bold text-lg leading-none text-[#27332c] tracking-tight">DocMind<span className="text-[#c9875a]">.</span></h1>
+            <p className="hidden sm:block text-[11px] text-[#89938b] mt-1">Your document workspace</p>
           </div>
-          <span className="hidden lg:inline-flex text-[10px] font-mono text-ink-500 bg-ink-100 px-2 py-0.5 rounded-full">
-            AI-native
-          </span>
         </div>
 
         <SidebarNav activeTab={activeTab} onTabChange={setActiveTab} />

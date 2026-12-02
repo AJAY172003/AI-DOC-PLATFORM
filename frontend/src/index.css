@@ -27,6 +27,58 @@
   }
 }
 
+/* Sign-in: a simple editorial layout and an illustrative workspace preview. */
+.login-page { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); background: #fff; color: #262a29; }
+.login-main { min-height: 100dvh; display: flex; flex-direction: column; padding: 34px clamp(28px, 5vw, 82px) 28px; }
+.login-header, .login-footer, .login-showcase-top, .login-showcase-bottom { display: flex; align-items: center; justify-content: space-between; }
+.login-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -.06em; }
+.login-brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: #d88b48; color: #fff; }
+.login-brand-dot { color: #d88b48; }
+.login-header-label, .login-showcase-top, .login-showcase-bottom { font-size: 10px; letter-spacing: .14em; font-weight: 700; color: #9a9e98; }
+.login-content { flex: 1; display: flex; align-items: center; padding: 64px 0; }
+.login-form { width: 100%; max-width: 410px; margin: 0 auto; }
+.login-eyebrow { display: flex; align-items: center; gap: 9px; color: #a66a40; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.login-eyebrow span { width: 20px; height: 1px; background: #c38961; }
+.login-form h1 { margin: 23px 0 18px; font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: clamp(45px, 4.3vw, 65px); line-height: 1.08; letter-spacing: -.035em; color: #252c2a; }
+.login-form h1 em { color: #b87951; font-weight: 400; }
+.login-description { max-width: 360px; font-size: 16px; line-height: 1.8; color: #747c76; }
+.login-divider { height: 1px; background: #e9ece8; margin: 35px 0 29px; }
+.login-signin-heading { display: flex; align-items: center; gap: 8px; color: #2e3631; font-weight: 700; font-size: 15px; }
+.login-signin-heading svg { color: #b87951; }
+.login-signin-copy { color: #7c847e; font-size: 14px; margin: 7px 0 22px; }
+.login-google-button { min-height: 44px; max-width: 100%; overflow: hidden; }
+.login-account-note { font-size: 12px; line-height: 1.5; color: #8c938e; margin-top: 17px; }
+.login-error { font-size: 14px; color: #b33b35; margin-top: 12px; }
+.login-footer { font-size: 12px; color: #a1a8a1; gap: 12px; }
+.login-showcase { min-width: 0; display: flex; flex-direction: column; overflow: hidden; padding: 43px clamp(28px, 4vw, 64px) 30px; background: #eef1eb; position: relative; }
+.login-showcase:before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 75% 45%, rgba(255,255,255,.7), transparent 55%); }
+.login-showcase-top, .login-showcase-bottom, .login-showcase-inner { position: relative; }
+.login-showcase-top { gap: 16px; color: #86938a; }
+.login-showcase-inner { width: 100%; max-width: 620px; margin: auto; padding: 55px 0; }
+.login-showcase-intro { margin-bottom: 32px; }
+.login-showcase-intro p { color: #8c7867; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+.login-showcase-intro h2 { font-family: 'DM Serif Display', Georgia, serif; font-size: clamp(34px, 3.1vw, 48px); line-height: 1.14; letter-spacing: -.025em; color: #3d5044; }
+.login-preview { overflow: hidden; background: #fff; border: 1px solid #dfe5dd; border-radius: 10px; box-shadow: 0 28px 70px rgba(50,67,53,.12), 0 4px 12px rgba(50,67,53,.04); }
+.login-preview-bar { height: 43px; padding: 0 16px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #edf0ec; color: #8c968e; font-size: 11px; }
+.login-preview-dots { display: flex; gap: 4px; }.login-preview-dots i { width: 6px; height: 6px; border-radius: 50%; background: #d6ddd5; }.login-preview-example { margin-left: auto; font-size: 9px; letter-spacing: .1em; color: #abb2ac; }
+.login-preview-body { display: grid; grid-template-columns: 39% 61%; min-height: 320px; }
+.login-preview-sidebar { background: #fafbf9; border-right: 1px solid #edf0ec; padding: 22px 12px; }
+.login-preview-sidebar-title { display: flex; justify-content: space-between; padding: 0 5px; font-size: 9px; font-weight: 700; letter-spacing: .1em; color: #a1aaa3; }
+.login-preview-sidebar-title span { font-size: 10px; }
+.login-preview-file { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 8px; background: #fff; border: 1px solid #e9ede7; border-radius: 7px; }
+.login-preview-file > span { display: grid; place-items: center; flex: none; width: 28px; height: 32px; color: #bd8058; background: #faf0e7; border-radius: 4px; }
+.login-preview-file div { min-width: 0; flex: 1; }.login-preview-file strong, .login-preview-file small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.login-preview-file strong { font-size: 10px; color: #49554c; }.login-preview-file small { margin-top: 3px; font-size: 9px; color: #a1aaa2; }.login-preview-file > svg { color: #76a081; flex: none; }
+.login-preview-sidebar-line { height: 1px; background: #ebefea; margin: 20px 5px; }.login-preview-sidebar p { padding: 0 5px; font-size: 11px; color: #b1b9b1; line-height: 1.6; }
+.login-preview-chat { display: flex; flex-direction: column; padding: 21px 18px 15px; min-width: 0; }
+.login-preview-chat-title { display: flex; align-items: center; gap: 8px; }.login-preview-chat-title > span { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 7px; background: #eef4ed; color: #6a8b71; }.login-preview-chat-title strong, .login-preview-chat-title small { display: block; }.login-preview-chat-title strong { font-size: 11px; color: #405047; }.login-preview-chat-title small { margin-top: 2px; font-size: 9px; color: #a0a9a1; }
+.login-preview-question { align-self: flex-end; margin-top: 28px; padding: 9px 11px; background: #f4f5f1; border-radius: 9px 9px 2px 9px; color: #69766c; font-size: 10px; }
+.login-preview-answer { display: flex; align-items: flex-start; gap: 9px; margin-top: 19px; }.login-preview-answer > div:last-child { flex: 1; min-width: 0; }.login-preview-spark { display: grid; place-items: center; flex: none; width: 24px; height: 24px; color: #b47750; background: #faf0e7; border-radius: 7px; }.login-preview-answer p { font-size: 10px; line-height: 1.65; color: #68766c; }.login-preview-lines { margin: 10px 0 13px; }.login-preview-lines span { display: block; width: 100%; height: 4px; margin-top: 6px; background: #edf0eb; border-radius: 3px; }.login-preview-lines span:nth-child(2) { width: 88%; }.login-preview-lines span:nth-child(3) { width: 65%; }.login-preview-source { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #e8ece7; border-radius: 5px; font-size: 9px; color: #829087; }.login-preview-source svg { color: #bd8058; }
+.login-preview-input { display: flex; align-items: center; gap: 7px; margin-top: auto; padding: 9px; border: 1px solid #e9ede8; border-radius: 6px; color: #adb5ad; font-size: 9px; }.login-preview-input span { margin-left: auto; }
+.login-showcase-caption { display: flex; align-items: center; gap: 12px; margin-top: 27px; }.login-caption-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #d5dfd4; border-radius: 9px; color: #718d77; }.login-showcase-caption strong { font-size: 12px; color: #56695b; }.login-showcase-caption p { margin-top: 3px; font-size: 11px; color: #8d9a8e; }
+.login-showcase-bottom { justify-content: flex-start; gap: 24px; color: #99a69b; }
+@media (max-width: 900px) { .login-page { grid-template-columns: 1fr 1fr; }.login-preview-body { grid-template-columns: 1fr; }.login-preview-sidebar { display: none; }.login-preview-chat { min-height: 300px; }.login-showcase-top span:last-child { display: none; } }
+@media (max-width: 640px) { .login-page { display: flex; flex-direction: column; }.login-main { min-height: 100dvh; padding: 24px 24px 22px; }.login-header-label { font-size: 9px; }.login-content { padding: 64px 0; }.login-form { max-width: 400px; }.login-form h1 { font-size: clamp(43px, 11vw, 58px); }.login-description { font-size: 15px; }.login-showcase { display: none; }.login-footer { font-size: 11px; } }
+
 @layer components {
   .grain-overlay {
     position: fixed;

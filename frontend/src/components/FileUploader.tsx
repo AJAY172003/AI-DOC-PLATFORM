@@ -18,7 +18,7 @@ export function FileUploader({ onUpload, uploading }: FileUploaderProps) {
     [onUpload]
   );
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
     onDrop,
     accept: {
       'application/pdf': ['.pdf'],
@@ -31,38 +31,41 @@ export function FileUploader({ onUpload, uploading }: FileUploaderProps) {
   });
 
   return (
+    <div>
     <div
       {...getRootProps()}
       className={clsx(
-        'relative border-2 border-dashed rounded-xl p-5 transition-all duration-300 cursor-pointer group',
+        'relative border border-dashed rounded-lg p-4 transition-colors cursor-pointer group bg-white',
         isDragActive
-          ? 'border-amber-400 bg-amber-400/5 scale-[1.01]'
-          : 'border-ink-200 hover:border-ink-400 hover:bg-ink-100/50',
+          ? 'border-[#80a388] bg-[#f4f8f3]'
+          : 'border-[#d5dfd5] hover:border-[#91aa95] hover:bg-[#f8fbf7]',
         uploading && 'pointer-events-none opacity-60'
       )}
     >
       <input {...getInputProps()} />
 
-      <div className="flex flex-col items-center gap-3 text-center">
+      <div className="flex items-center gap-3 text-left">
         {uploading ? (
-          <Loader2 className="w-7 h-7 text-amber-500 animate-spin" />
+          <Loader2 className="w-5 h-5 text-[#6f9278] animate-spin shrink-0" />
         ) : isDragActive ? (
-          <FileText className="w-7 h-7 text-amber-500 animate-pulse-soft" />
+          <FileText className="w-5 h-5 text-[#6f9278] animate-pulse-soft shrink-0" />
         ) : (
-          <Upload className="w-7 h-7 text-ink-400 group-hover:text-ink-600 transition-colors" />
+          <span className="w-9 h-9 rounded-md bg-[#eff5ef] text-[#678b70] flex items-center justify-center shrink-0"><Upload className="w-4 h-4" /></span>
         )}
 
         <div>
-          <p className="text-sm font-medium text-ink-700">
+          <p className="text-sm font-medium text-[#516957]">
             {uploading
               ? 'Processing document...'
               : isDragActive
               ? 'Drop it here'
-              : 'Drop a document or click to browse'}
+              : 'Upload a document'}
           </p>
-          <p className="text-xs text-ink-400 mt-1">PDF, DOCX, or TXT — up to 10 MB</p>
+          <p className="text-[11px] text-[#929d94] mt-1">PDF, DOCX or TXT · up to 10 MB</p>
         </div>
       </div>
+    </div>
+    {fileRejections.length > 0 && <p role="alert" className="text-xs text-red-600 mt-2">Choose a PDF, DOCX or TXT file up to 10 MB.</p>}
     </div>
   );
 }

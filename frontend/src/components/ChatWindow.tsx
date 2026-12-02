@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Send, Loader2, Sparkles, User } from 'lucide-react';
+import { Send, Loader2, Sparkles, User, BookOpen, FileSearch, ListChecks, MessageSquareText } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import clsx from 'clsx';
 import type { ChatMessage } from '../types';
@@ -10,9 +10,11 @@ interface ChatWindowProps {
   messages: ChatMessage[];
   loading: boolean;
   onSend: (message: string) => void;
+  readyCount: number;
+  selectedCount: number;
 }
 
-export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
+export function ChatWindow({ messages, loading, onSend, readyCount, selectedCount }: ChatWindowProps) {
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -46,18 +48,30 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-white">
+      <div className="hidden md:flex items-center justify-between border-b border-[#edf0eb] px-7 py-4">
+        <div><h2 className="text-sm font-semibold text-[#34453a]">Document chat</h2><p className="text-xs text-[#95a097] mt-1">Ask questions and explore your sources</p></div>
+        <span className="inline-flex items-center gap-2 rounded-md bg-[#f3f7f2] px-3 py-2 text-xs text-[#718777]"><BookOpen className="w-3.5 h-3.5" /> {selectedCount ? `${selectedCount} selected` : `${readyCount} ready`}</span>
+      </div>
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6">
         {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center animate-fade-in">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-500/10 flex items-center justify-center mb-4">
-              <Sparkles className="w-7 h-7 text-amber-500" />
+          <div className="flex flex-col justify-center h-full max-w-xl mx-auto animate-fade-in">
+            <div className="w-11 h-11 rounded-xl bg-[#edf4ec] flex items-center justify-center mb-5"><MessageSquareText className="w-5 h-5 text-[#709078]" /></div>
+            <p className="text-[10px] tracking-[0.14em] font-bold uppercase text-[#a3aea3] mb-2">A place to think</p>
+            <h2 className="font-display text-3xl sm:text-4xl text-[#34463a] mb-3">Start with a question.</h2>
+            <p className="text-sm text-[#839087] leading-relaxed max-w-md">Ask about your documents and find the details you need, with references back to the source.</p>
+            <div className="grid sm:grid-cols-2 gap-2.5 mt-8">
+              {[
+                { icon: ListChecks, label: 'Get the essentials', text: 'Summarize the key points in my documents.' },
+                { icon: FileSearch, label: 'Dig a little deeper', text: 'What are the most important details in my documents?' },
+              ].map(({ icon: Icon, label, text }) => (
+                <button key={label} type="button" disabled={!readyCount || loading} onClick={() => onSend(text)} className="flex items-start gap-3 rounded-lg border border-[#e7ede6] p-3.5 text-left hover:border-[#c8d8c9] hover:bg-[#f9fbf8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                  <Icon className="w-4 h-4 text-[#83a089] shrink-0 mt-0.5" /><span><span className="block text-sm font-medium text-[#586c5d]">{label}</span><span className="block text-xs leading-relaxed text-[#a0aaa1] mt-1">{text}</span></span>
+                </button>
+              ))}
             </div>
-            <h2 className="font-display text-2xl text-ink-800 mb-2">Ask your documents</h2>
-            <p className="text-sm text-ink-400 max-w-sm">
-              Upload a document, then ask questions. I'll find answers with source citations.
-            </p>
+            {!readyCount && <p className="text-xs text-[#a3ada3] mt-4">Upload a document to get started.</p>}
           </div>
         )}
 
@@ -141,8 +155,8 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
       </div>
 
       {/* Input bar */}
-      <div className="border-t border-ink-100 bg-white/90 backdrop-blur-sm p-3 sm:p-4">
-        <div className="flex items-end gap-3 max-w-3xl mx-auto">
+      <div className="bg-white px-4 pb-4 sm:px-6 sm:pb-5 pt-2">
+        <div className="flex items-end gap-3 max-w-3xl mx-auto border border-[#e3eae2] bg-[#fbfcfa] rounded-xl p-2 focus-within:border-[#9cb8a0] transition-colors">
           <textarea
             ref={inputRef}
             value={input}
@@ -150,16 +164,18 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
             onKeyDown={handleKeyDown}
             placeholder="Ask a question about your documents..."
             rows={1}
-            className="flex-1 resize-none bg-ink-50 border border-ink-200 rounded-xl px-4 py-3 text-sm text-ink-800 placeholder:text-ink-300 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/20 transition-all"
+            aria-label="Ask a question about your documents"
+            className="flex-1 min-w-0 resize-none bg-transparent border-0 px-2 py-2.5 text-sm text-[#3e5043] placeholder:text-[#aab5ab] focus:outline-none"
           />
           <button
             onClick={handleSubmit}
+            aria-label="Send message"
             disabled={!input.trim() || loading}
             className={clsx(
-              'flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200',
+              'flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-200',
               input.trim() && !loading
-                ? 'bg-amber-500 text-white hover:bg-amber-400 active:scale-95 shadow-[0_6px_16px_rgba(232,150,30,0.22)]'
-                : 'bg-ink-100 text-ink-300 cursor-not-allowed'
+                ? 'bg-[#63876b] text-white hover:bg-[#52775b] active:scale-95'
+                : 'bg-[#edf1ec] text-[#b6c1b6] cursor-not-allowed'
             )}
           >
             {loading ? (
@@ -169,6 +185,7 @@ export function ChatWindow({ messages, loading, onSend }: ChatWindowProps) {
             )}
           </button>
         </div>
+        <p className="max-w-3xl mx-auto text-center text-[11px] text-[#a6b0a6] mt-2">Answers are based on your documents. Check sources for important details.</p>
       </div>
     </div>
   );
