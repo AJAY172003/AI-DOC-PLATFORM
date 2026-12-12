@@ -6,6 +6,7 @@ import { useAgent } from '../hooks/useAgent';
 import { useDocuments } from '../hooks/useDocuments';
 import { DocumentShelf } from '../components/DocumentShelf';
 import { ToolCallsTrace } from '../components/ToolCallsTrace';
+import { AnswerProgress } from '../components/AnswerProgress';
 
 const SUGGESTED_PROMPTS = [
   { label: '📋 Summarize', text: 'Summarize all uploaded documents' },
@@ -197,7 +198,7 @@ export function AgentPage() {
                     <span className="w-2 h-2 bg-purple-300 rounded-full animate-pulse-soft" style={{ animationDelay: '300ms' }} />
                     <span className="w-2 h-2 bg-purple-300 rounded-full animate-pulse-soft" style={{ animationDelay: '600ms' }} />
                   </div>
-                  <span className="text-xs text-ink-400">Agent thinking & using tools...</span>
+                  <AnswerProgress mode="agent" />
                 </div>
               </div>
             </div>

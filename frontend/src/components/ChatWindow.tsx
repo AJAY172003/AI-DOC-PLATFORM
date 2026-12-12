@@ -5,16 +5,18 @@ import clsx from 'clsx';
 import type { ChatMessage } from '../types';
 import { SourceCitations } from './SourceCitations';
 import { GuardrailBadge } from './GuardrailBadge';
+import { AnswerProgress } from './AnswerProgress';
 
 interface ChatWindowProps {
   messages: ChatMessage[];
   loading: boolean;
+  historyLoading?: boolean;
   onSend: (message: string) => void;
   readyCount: number;
   selectedCount: number;
 }
 
-export function ChatWindow({ messages, loading, onSend, readyCount, selectedCount }: ChatWindowProps) {
+export function ChatWindow({ messages, loading, historyLoading = false, onSend, readyCount, selectedCount }: ChatWindowProps) {
   const [input, setInput] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -25,7 +27,7 @@ export function ChatWindow({ messages, loading, onSend, readyCount, selectedCoun
 
   const handleSubmit = () => {
     const trimmed = input.trim();
-    if (!trimmed || loading) return;
+    if (!trimmed || loading || historyLoading) return;
     onSend(trimmed);
     setInput('');
     // Reset textarea height
@@ -66,7 +68,7 @@ export function ChatWindow({ messages, loading, onSend, readyCount, selectedCoun
                 { icon: ListChecks, label: 'Get the essentials', text: 'Summarize the key points in my documents.' },
                 { icon: FileSearch, label: 'Dig a little deeper', text: 'What are the most important details in my documents?' },
               ].map(({ icon: Icon, label, text }) => (
-                <button key={label} type="button" disabled={!readyCount || loading} onClick={() => onSend(text)} className="flex items-start gap-3 rounded-lg border border-[#e7ede6] p-3.5 text-left hover:border-[#c8d8c9] hover:bg-[#f9fbf8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                <button key={label} type="button" disabled={!readyCount || loading || historyLoading} onClick={() => onSend(text)} className="flex items-start gap-3 rounded-lg border border-[#e7ede6] p-3.5 text-left hover:border-[#c8d8c9] hover:bg-[#f9fbf8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                   <Icon className="w-4 h-4 text-[#83a089] shrink-0 mt-0.5" /><span><span className="block text-sm font-medium text-[#586c5d]">{label}</span><span className="block text-xs leading-relaxed text-[#a0aaa1] mt-1">{text}</span></span>
                 </button>
               ))}
@@ -141,12 +143,13 @@ export function ChatWindow({ messages, loading, onSend, readyCount, selectedCoun
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center">
               <Sparkles className="w-3.5 h-3.5 text-white" />
             </div>
-            <div className="bg-white border border-ink-100 rounded-2xl px-4 py-3 shadow-sm">
+            <div className="bg-white border border-ink-100 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-3">
               <div className="flex gap-1.5">
                 <span className="w-2 h-2 bg-ink-300 rounded-full animate-pulse-soft" />
                 <span className="w-2 h-2 bg-ink-300 rounded-full animate-pulse-soft" style={{ animationDelay: '300ms' }} />
                 <span className="w-2 h-2 bg-ink-300 rounded-full animate-pulse-soft" style={{ animationDelay: '600ms' }} />
               </div>
+              <AnswerProgress mode="chat" />
             </div>
           </div>
         )}
@@ -165,12 +168,13 @@ export function ChatWindow({ messages, loading, onSend, readyCount, selectedCoun
             placeholder="Ask a question about your documents..."
             rows={1}
             aria-label="Ask a question about your documents"
+            disabled={historyLoading}
             className="flex-1 min-w-0 resize-none bg-transparent border-0 px-2 py-2.5 text-sm text-[#3e5043] placeholder:text-[#aab5ab] focus:outline-none"
           />
           <button
             onClick={handleSubmit}
             aria-label="Send message"
-            disabled={!input.trim() || loading}
+            disabled={!input.trim() || loading || historyLoading}
             className={clsx(
               'flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-200',
               input.trim() && !loading

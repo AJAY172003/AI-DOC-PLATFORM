@@ -70,6 +70,10 @@ A production-grade, AI-native document Q&A platform with RAG pipelines, agentic 
 
 Sessions last until the Google ID token expires or the user signs out; users then sign in again. Evaluation results are stored in memory per user and are lost on backend restart.
 
+### Chat history
+
+Apply `backend/migrations/004_conversations.sql` after the Google sign-in migration before deploying the backend and frontend with chat history. New document chats are saved per account and can be reopened or deleted. Messages created before this migration are not assigned to a conversation. The backend database role must bypass RLS, as described above.
+
 ### 2. Backend Setup
 
 ```bash

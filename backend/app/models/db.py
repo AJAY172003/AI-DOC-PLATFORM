@@ -58,11 +58,22 @@ class DocumentChunk(Base):
     document = relationship("Document", back_populates="chunks")
 
 
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_id = Column(String(255), nullable=False, index=True)
+    title = Column(String(120), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow)
+
+
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     owner_id = Column(String(255), nullable=False, index=True)
+    conversation_id = Column(UUID(as_uuid=True), ForeignKey("conversations.id", ondelete="CASCADE"), nullable=True, index=True)
     role = Column(String(20), nullable=False)       # user / assistant
     content = Column(Text, nullable=False)
     sources = Column(Text, nullable=True)           # JSON array of chunk IDs

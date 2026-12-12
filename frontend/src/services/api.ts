@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AgentResponse, ChatResponse, DocumentItem, MetricEntry, MetricsSummary } from '../types';
+import type { AgentResponse, ChatMessage, ChatResponse, Conversation, DocumentItem, MetricEntry, MetricsSummary } from '../types';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
@@ -59,13 +59,34 @@ export async function sendAgentMessage(
 
 export async function sendMessage(
   question: string,
-  documentIds?: string[]
+  documentIds?: string[],
+  conversationId?: string,
 ): Promise<ChatResponse> {
   const { data } = await api.post<ChatResponse>('/chat/', {
     question,
     document_ids: documentIds?.length ? documentIds : null,
+    conversation_id: conversationId ?? null,
   });
   return data;
+}
+
+export async function listConversations(): Promise<Conversation[]> {
+  const { data } = await api.get<Conversation[]>('/chat/conversations');
+  return data;
+}
+
+export async function createConversation(): Promise<Conversation> {
+  const { data } = await api.post<Conversation>('/chat/conversations');
+  return data;
+}
+
+export async function getConversationMessages(id: string): Promise<ChatMessage[]> {
+  const { data } = await api.get<ChatMessage[]>(`/chat/conversations/${id}/messages`);
+  return data.map((message) => ({ ...message, timestamp: new Date(message.timestamp) }));
+}
+
+export async function deleteConversation(id: string): Promise<void> {
+  await api.delete(`/chat/conversations/${id}`);
 }
 
 // ── Metrics ──

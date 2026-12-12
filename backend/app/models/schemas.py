@@ -38,6 +38,7 @@ class DocumentListItem(BaseModel):
 class ChatRequest(BaseModel):
     question: str
     document_ids: Optional[list[UUID]] = None
+    conversation_id: Optional[UUID] = None
 
 
 class SourceChunk(BaseModel):

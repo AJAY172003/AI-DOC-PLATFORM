@@ -35,6 +35,12 @@ export interface ChatMessage {
   timestamp: Date;
 }
 
+export interface Conversation {
+  id: string;
+  title: string;
+  updated_at: string;
+}
+
 export interface ChatResponse {
   answer: string;
   sources: SourceChunk[];
