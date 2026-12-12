@@ -241,7 +241,8 @@ export function AnswerProgress({ mode }: { mode: 'chat' | 'agent' }) {
   }, [mode]);
 
   const remaining = estimate === null ? null : estimate - elapsed;
-  const lyric = song.lines[Math.floor(elapsed / 4) % song.lines.length];
+  const lyricIndex = Math.floor(elapsed / 4);
+  const lyric = song.lines[lyricIndex % song.lines.length];
   return (
     <div className="min-w-0">
       <p role="status" className="text-xs text-ink-500">
@@ -249,7 +250,10 @@ export function AnswerProgress({ mode }: { mode: 'chat' | 'agent' }) {
           ? `About ${remaining}s left · based on previous AI response times`
           : `Generating answer · ${elapsed}s elapsed${estimate !== null ? ' · taking longer than estimated' : ''}`}
       </p>
-      <p aria-live="off" className="mt-2 text-xs italic leading-relaxed text-[#829487]">“{lyric}” <span className="not-italic text-[#a0ada2]">— {song.title}</span></p>
+      <div aria-live="off" className="mt-2 text-xs leading-relaxed text-[#829487]">
+        <p key={lyricIndex} className="answer-lyric italic">“{lyric}”</p>
+        <p className="mt-1 text-[10px] text-[#a0ada2]">{song.title}</p>
+      </div>
     </div>
   );
 }

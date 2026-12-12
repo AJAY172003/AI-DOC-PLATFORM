@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes lyric-transition {
+  0% { opacity: 0; transform: translateY(6px); filter: blur(2px); }
+  12%, 83% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  100% { opacity: 0; transform: translateY(-4px); filter: blur(2px); }
+}
+
+.answer-lyric { animation: lyric-transition 4s ease-in-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .answer-lyric { animation: none; }
+}
+
 @layer base {
   body {
     @apply bg-ink-50 text-ink-900 font-body antialiased;
