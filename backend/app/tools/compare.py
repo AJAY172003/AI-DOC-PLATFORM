@@ -17,7 +17,7 @@ def make_compare_tool(db: Session, document_ids: list[str] | None = None, owner_
                or 'compare the conclusions of both reports'.
         Output: a structured comparison table and analysis.
         """
-        from app.models.db import Document, DocumentChunk
+        from app.models.db import Document
         from app.services.llm import generate_response
         from app.services.retrieval import retrieve_similar_chunks
         from uuid import UUID
@@ -52,7 +52,8 @@ def make_compare_tool(db: Session, document_ids: list[str] | None = None, owner_
             key = chunk.filename
             if key not in chunks_by_doc:
                 chunks_by_doc[key] = []
-            chunks_by_doc[key].append(chunk.content)
+            page = f" (Page {chunk.page_number})" if chunk.page_number else ""
+            chunks_by_doc[key].append(f"[Source: {chunk.filename}{page}]\n{chunk.content}")
 
         # Build context per document
         doc_contexts = []
@@ -69,10 +70,11 @@ Documents:
 {combined[:8000]}
 
 Provide a structured comparison:
-1. **Side-by-Side Comparison** (markdown table if applicable)
+1. **Side-by-Side Comparison** (use a Markdown table when requested, with clear headers)
 2. **Key Similarities**
 3. **Key Differences**
 4. **Analysis** (which is better/stronger and why, if applicable)
+Use only the supplied content, cite document names and pages where available, and mark missing details as not stated.
 """
         result = generate_response(prompt, operation="compare")
         return result["text"]

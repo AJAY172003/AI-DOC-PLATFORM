@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Send, Loader2, Sparkles, User, BookOpen, FileSearch, ListChecks, MessageSquareText } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import { MessageMarkdown } from './MessageMarkdown';
 import clsx from 'clsx';
 import type { ChatMessage } from '../types';
 import { SourceCitations } from './SourceCitations';
@@ -89,7 +89,7 @@ export function ChatWindow({ messages, loading, onSend, readyCount, selectedCoun
 
             <div
               className={clsx(
-                'max-w-[88%] sm:max-w-[75%] rounded-2xl px-4 py-3',
+                'min-w-0 max-w-[88%] sm:max-w-[75%] rounded-2xl px-4 py-3',
                 msg.role === 'user'
                   ? 'bg-amber-50 border border-amber-100 text-ink-800'
                   : 'bg-white border border-ink-100 shadow-sm'
@@ -97,7 +97,7 @@ export function ChatWindow({ messages, loading, onSend, readyCount, selectedCoun
             >
               {msg.role === 'assistant' ? (
                 <div className="prose prose-sm max-w-none prose-headings:font-display prose-p:text-ink-700 prose-strong:text-ink-800 prose-code:text-amber-600 prose-code:bg-amber-50 prose-code:px-1 prose-code:rounded">
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  <MessageMarkdown content={msg.content} />
                 </div>
               ) : (
                 <p className="text-sm leading-relaxed">{msg.content}</p>

@@ -25,6 +25,8 @@ Rules:
 2. Reference sources by document name and page when available
 3. Be concise and direct
 4. If unsure, say "Based on the available documents, I cannot fully answer this"
+5. When asked for a comparison table, use a Markdown table with clear headers.
+   Cite sources in the relevant cells or rows, and mark missing details as not stated.
 """
 
 

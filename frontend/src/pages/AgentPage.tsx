@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import { Send, Loader2, Bot, User, Download, Trash2, PanelLeftOpen, X } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import { MessageMarkdown } from '../components/MessageMarkdown';
 import clsx from 'clsx';
 import { useAgent } from '../hooks/useAgent';
 import { useDocuments } from '../hooks/useDocuments';
@@ -10,7 +10,7 @@ import { ToolCallsTrace } from '../components/ToolCallsTrace';
 const SUGGESTED_PROMPTS = [
   { label: '📋 Summarize', text: 'Summarize all uploaded documents' },
   { label: '🔍 Key Facts', text: 'What are the most important facts and figures in these documents?' },
-  { label: '⚖️ Compare', text: 'Compare the main points across all documents' },
+  { label: '⚖️ Compare', text: 'Compare the main points across my documents in a table.' },
   { label: '📄 Report', text: 'Generate an executive report from all documents' },
 ];
 
@@ -137,7 +137,7 @@ export function AgentPage() {
 
               <div
                 className={clsx(
-                  'max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3',
+                  'min-w-0 max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3',
                   msg.role === 'user'
                     ? 'bg-purple-50 border border-purple-100 text-ink-800'
                     : 'bg-white border border-ink-100 shadow-sm'
@@ -146,7 +146,7 @@ export function AgentPage() {
                 {msg.role === 'agent' ? (
                   <>
                     <div className="prose prose-sm max-w-none prose-headings:font-display prose-p:text-ink-700 prose-strong:text-ink-800 prose-code:text-purple-600 prose-code:bg-purple-50 prose-code:px-1 prose-code:rounded prose-table:text-xs">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      <MessageMarkdown content={msg.content} />
                     </div>
 
                     {/* Report download button */}

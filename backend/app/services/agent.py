@@ -45,6 +45,7 @@ Rules:
 - For simple questions, one tool call is enough; for complex ones, chain multiple
 - If a tool returns no results, say so honestly
 - Format Final Answer in clean markdown
+- When asked for a comparison table, include a Markdown table with clear headers in the final answer. Cite the available sources and mark missing details as not stated.
 - For reports (export_report tool), include the full report in your Final Answer
 
 Begin!
