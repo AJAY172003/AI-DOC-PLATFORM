@@ -6,6 +6,31 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+export interface GeminiKeyInfo {
+  id: string;
+  label: string;
+  last_four: string;
+  selected: boolean;
+  requests_today: number;
+  requests_last_minute: number;
+}
+
+export async function listGeminiKeys(): Promise<GeminiKeyInfo[]> {
+  return (await api.get<GeminiKeyInfo[]>('/gemini-keys/')).data;
+}
+export async function addGeminiKey(label: string, apiKey: string): Promise<void> {
+  await api.post('/gemini-keys/', { label, api_key: apiKey });
+}
+export async function selectGeminiKey(id: string): Promise<void> {
+  await api.post(`/gemini-keys/${id}/select`);
+}
+export async function useSharedGeminiKey(): Promise<void> {
+  await api.post('/gemini-keys/use-shared');
+}
+export async function deleteGeminiKey(id: string): Promise<void> {
+  await api.delete(`/gemini-keys/${id}`);
+}
+
 api.interceptors.request.use((config) => {
   const token = sessionStorage.getItem('docmind_google_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;

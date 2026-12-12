@@ -4,6 +4,9 @@ import google.generativeai as genai
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.services.gemini_errors import raise_if_quota_error
+from app.services.user_gemini_keys import active_key
+from app.services.gemini_rest import call_gemini
 from app.utils.logging import track_llm_call
 
 settings = get_settings()
@@ -32,23 +35,44 @@ def generate_response(
     )
 
     with track_llm_call(operation=operation, model=settings.gemini_model) as log:
-        response = model.generate_content(
-            prompt,
-            request_options={"retry": None, "timeout": 30},
-        )
-
-        # Extract token counts from usage metadata
-        usage = response.usage_metadata
-        log.input_tokens = usage.prompt_token_count or 0
-        log.output_tokens = usage.candidates_token_count or 0
-        log.total_tokens = usage.total_token_count or 0
+        key = active_key.get()
+        if key:
+            payload = {'contents': [{'role': 'user', 'parts': [{'text': prompt}]}]}
+            if system_instruction:
+                payload['system_instruction'] = {'parts': [{'text': system_instruction}]}
+            response = call_gemini(key, settings.gemini_model, 'generateContent', payload)
+            candidates = response.get('candidates', [])
+            parts = candidates[0].get('content', {}).get('parts', []) if candidates else []
+            answer = ''.join(part.get('text', '') for part in parts)
+            if not answer:
+                raise ValueError('Gemini returned no answer')
+            usage = response.get('usageMetadata', {})
+            log.input_tokens = usage.get('promptTokenCount', 0)
+            log.output_tokens = usage.get('candidatesTokenCount', 0)
+            log.total_tokens = usage.get('totalTokenCount', 0)
+        else:
+            answer = None
+        if key is None:
+            try:
+                response = model.generate_content(
+                    prompt,
+                    request_options={"retry": None, "timeout": 30},
+                )
+            except Exception as error:
+                raise_if_quota_error(error)
+                raise
+            usage = response.usage_metadata
+            log.input_tokens = usage.prompt_token_count or 0
+            log.output_tokens = usage.candidates_token_count or 0
+            log.total_tokens = usage.total_token_count or 0
+            answer = response.text
 
     # Save metrics if db session provided
     if db:
         log.save(db, owner_id)
 
     return {
-        "text": response.text,
+        "text": answer,
         "input_tokens": log.input_tokens,
         "output_tokens": log.output_tokens,
         "total_tokens": log.total_tokens,

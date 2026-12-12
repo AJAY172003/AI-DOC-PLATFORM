@@ -14,6 +14,7 @@ from app.models.schemas import ChatRequest, ChatResponse, GuardrailResult
 from app.services.guardrails import run_guardrails
 from app.services.llm import generate_response
 from app.services.retrieval import retrieve_similar_chunks
+from app.services.user_gemini_keys import run_with_key_fallback
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 logger = logging.getLogger(__name__)
@@ -68,8 +69,7 @@ def delete_conversation(conversation_id: UUID, db: Session = Depends(get_db), us
     db.commit()
 
 
-@router.post("/", response_model=ChatResponse)
-def chat(request: ChatRequest, db: Session = Depends(get_db), user: str = Depends(current_user)):
+def _chat(request: ChatRequest, db: Session, user: str):
     """RAG Q&A — retrieves chunks, generates answer, runs guardrails."""
 
     conversation = owned_conversation(db, request.conversation_id, user) if request.conversation_id else None
@@ -174,3 +174,8 @@ Answer based only on the context above. Reference your sources."""
         latency_ms=result["latency_ms"],
         guardrail=guardrail,
     )
+
+
+@router.post("/", response_model=ChatResponse)
+def chat(request: ChatRequest, db: Session = Depends(get_db), user: str = Depends(current_user)):
+    return run_with_key_fallback(db, user, 'chat', lambda: _chat(request, db, user))

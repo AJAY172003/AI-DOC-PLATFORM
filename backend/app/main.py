@@ -4,9 +4,11 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routes import agent, chat, documents, eval, metrics
+from app.routes import agent, chat, documents, eval, metrics, gemini_keys
+from app.services.gemini_errors import GeminiQuotaError
 
 settings = get_settings()
 
@@ -29,10 +31,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.exception_handler(GeminiQuotaError)
+async def gemini_quota_handler(_request, exc: GeminiQuotaError):
+    return JSONResponse(status_code=429, content={"detail": str(exc)})
+
 app.include_router(documents.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
 app.include_router(agent.router, prefix="/api")
 app.include_router(metrics.router, prefix="/api")
+app.include_router(gemini_keys.router, prefix="/api")
 app.include_router(eval.router, prefix="/api")
 
 

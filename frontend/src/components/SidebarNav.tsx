@@ -1,4 +1,4 @@
-import { MessageSquare, FileText, BarChart3, Bot, FlaskConical } from 'lucide-react';
+import { MessageSquare, FileText, BarChart3, Bot, FlaskConical, Settings } from 'lucide-react';
 import clsx from 'clsx';
 
 interface NavItem {
@@ -13,6 +13,7 @@ const navItems: NavItem[] = [
   { id: 'documents', label: 'Documents', icon: FileText },
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
   { id: 'eval', label: 'Eval', icon: FlaskConical },
+  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 interface SidebarNavProps {

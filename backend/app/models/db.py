@@ -68,6 +68,26 @@ class Conversation(Base):
     updated_at = Column(DateTime, default=datetime.utcnow)
 
 
+class GeminiApiKey(Base):
+    __tablename__ = "gemini_api_keys"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_id = Column(String(255), nullable=False, index=True)
+    label = Column(String(100), nullable=False)
+    encrypted_key = Column(Text, nullable=False)
+    last_four = Column(String(4), nullable=False)
+    selected = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class GeminiKeyRequest(Base):
+    __tablename__ = "gemini_key_requests"
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_id = Column(String(255), nullable=False, index=True)
+    key_id = Column(UUID(as_uuid=True), ForeignKey("gemini_api_keys.id", ondelete="CASCADE"), nullable=False, index=True)
+    operation = Column(String(20), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
 

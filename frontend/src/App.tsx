@@ -7,6 +7,7 @@ import { AgentPage } from './pages/AgentPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EvalPage } from './pages/EvalPage';
+import { GeminiKeys } from './components/GeminiKeys';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('chat');
@@ -65,6 +66,9 @@ export default function App() {
           <div className="h-full overflow-y-auto">
             <EvalPage />
           </div>
+        )}
+        {activeTab === 'settings' && (
+          <div className="h-full overflow-y-auto"><div className="max-w-5xl mx-auto py-6 sm:py-8 px-4 sm:px-6"><h1 className="font-display text-3xl text-ink-800 mb-6">Settings</h1><GeminiKeys /></div></div>
         )}
       </main>
     </div>

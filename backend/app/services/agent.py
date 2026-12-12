@@ -8,6 +8,7 @@ Agent service — LangChain ReAct agent with Gemini + 4 tools:
 
 import logging
 from uuid import UUID
+from fastapi import HTTPException
 
 from langchain.agents import AgentExecutor, create_react_agent
 from langchain.prompts import PromptTemplate
@@ -15,6 +16,8 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.services.gemini_errors import GeminiQuotaError, raise_if_quota_error
+from app.services.user_gemini_keys import active_key
 from app.tools.compare import make_compare_tool
 from app.tools.export_report import make_export_tool
 from app.tools.search_docs import make_search_tool
@@ -82,7 +85,7 @@ def run_agent(
     # Gemini LLM via LangChain
     llm = ChatGoogleGenerativeAI(
         model=settings.gemini_model,
-        google_api_key=settings.gemini_api_key,
+        google_api_key=active_key.get() or settings.gemini_api_key,
         temperature=0.1,
         convert_system_message_to_human=True,
     )
@@ -115,8 +118,11 @@ def run_agent(
         )
         answer = result.get("output", "I was unable to generate a response.")
     except Exception as e:
-        logger.error(f"Agent error: {e}")
-        answer = f"I encountered an error while processing your request: {str(e)}"
+        if isinstance(e, (GeminiQuotaError, HTTPException)):
+            raise
+        raise_if_quota_error(e)
+        logger.error("Agent request failed (%s)", type(e).__name__)
+        answer = "I encountered an error while processing your request. Please try again."
 
     latency_ms = (time.time() - start) * 1000
 

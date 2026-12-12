@@ -74,6 +74,12 @@ Sessions last until the Google ID token expires or the user signs out; users the
 
 Apply `backend/migrations/004_conversations.sql` after the Google sign-in migration before deploying the backend and frontend with chat history. New document chats are saved per account and can be reopened or deleted. Messages created before this migration are not assigned to a conversation. The backend database role must bypass RLS, as described above.
 
+### Personal Gemini keys
+
+Apply `backend/migrations/005_gemini_keys.sql` before deploying this backend. Set a persistent `GEMINI_KEYS_ENCRYPTION_KEY` secret on the backend, generated once with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Back up this secret securely: changing or losing it makes saved keys unreadable. Keys are encrypted before storage and are only returned masked. Backend access must bypass RLS; all key operations are scoped to the authenticated account.
+
+Chat and agent requests use the shared backend key by default, then automatically try the user's saved keys on a quota error. A selected personal key is tried first; other personal keys are tried on quota errors. Settings applies this to chat retrieval, generation, and agent tools; uploads and evaluation continue using the shared key. Settings counters show chat and agent attempts initiated by this app, not Gemini API calls, provider quota, or remaining usage. Google applies limits to projects and models, and one app request may make multiple Gemini calls. Consult Google AI Studio for authoritative usage.
+
 ### 2. Backend Setup
 
 ```bash

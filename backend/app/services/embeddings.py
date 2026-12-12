@@ -2,6 +2,9 @@
 
 import google.generativeai as genai
 from app.config import get_settings
+from app.services.gemini_errors import raise_if_quota_error
+from app.services.user_gemini_keys import active_key
+from app.services.gemini_rest import call_gemini
 
 settings = get_settings()
 genai.configure(api_key=settings.gemini_api_key)
@@ -19,11 +22,21 @@ def generate_embedding(text: str) -> list[float]:
 
 def generate_query_embedding(text: str) -> list[float]:
     """Generate embedding optimized for search queries."""
-    result = genai.embed_content(
-        model=f"models/{settings.gemini_embedding_model}",
-        content=text,
-        task_type="retrieval_query",
-    )
+    key = active_key.get()
+    if key:
+        result = call_gemini(key, settings.gemini_embedding_model, 'embedContent', {
+            'content': {'parts': [{'text': text}]}, 'taskType': 'RETRIEVAL_QUERY',
+        })
+        return result['embedding']['values']
+    try:
+        result = genai.embed_content(
+            model=f"models/{settings.gemini_embedding_model}",
+            content=text,
+            task_type="retrieval_query",
+        )
+    except Exception as error:
+        raise_if_quota_error(error)
+        raise
     return result["embedding"]
 
 
