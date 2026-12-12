@@ -137,10 +137,10 @@ export function AgentPage() {
 
               <div
                 className={clsx(
-                  'min-w-0 max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3',
+                  'min-w-0 max-w-[88%] rounded-2xl px-4 py-3',
                   msg.role === 'user'
-                    ? 'bg-purple-50 border border-purple-100 text-ink-800'
-                    : 'bg-white border border-ink-100 shadow-sm'
+                    ? 'sm:max-w-[78%] bg-purple-50 border border-purple-100 text-ink-800'
+                    : 'sm:max-w-[90%] bg-white border border-ink-100 shadow-sm'
                 )}
               >
                 {msg.role === 'agent' ? (
