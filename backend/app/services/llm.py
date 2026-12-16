@@ -2,7 +2,7 @@
 
 import google.generativeai as genai
 from fastapi import HTTPException
-from google.api_core.exceptions import DeadlineExceeded
+from google.api_core.exceptions import DeadlineExceeded, ServiceUnavailable
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -64,6 +64,11 @@ def generate_response(
                 raise HTTPException(
                     status_code=504,
                     detail="Gemini timed out while generating a response. Please try again.",
+                )
+            except ServiceUnavailable:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Gemini is currently experiencing high demand. Please try again shortly.",
                 )
             except Exception as error:
                 raise_if_quota_error(error)
