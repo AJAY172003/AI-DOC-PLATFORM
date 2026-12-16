@@ -6,11 +6,16 @@ from app.services.gemini_errors import raise_if_quota_error
 
 
 def call_gemini(api_key: str, model: str, method: str, payload: dict) -> dict:
-    response = requests.post(
-        f'https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}',
-        headers={'x-goog-api-key': api_key, 'Content-Type': 'application/json'},
-        json=payload, timeout=30,
-    )
+    try:
+        response = requests.post(
+            f'https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}',
+            headers={'x-goog-api-key': api_key, 'Content-Type': 'application/json'},
+            json=payload, timeout=(10, 90),
+        )
+    except requests.exceptions.Timeout:
+        raise HTTPException(status_code=504, detail='Gemini timed out while generating a response. Please try again.')
+    except requests.exceptions.RequestException:
+        raise HTTPException(status_code=502, detail='Could not reach Gemini. Please try again.')
     if not response.ok:
         if response.status_code == 429:
             # The provider details are used only to classify the limit, never returned raw.
