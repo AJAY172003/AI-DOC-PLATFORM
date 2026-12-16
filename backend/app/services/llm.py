@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 # Ordered fallback models used automatically if the primary model fails
 FALLBACK_MODELS = [
-    "gemini-2.5-flash",
+    "gemini-3-flash-preview",
     "gemini-2.0-flash",
     "gemini-2.5-flash-lite",
 ]
