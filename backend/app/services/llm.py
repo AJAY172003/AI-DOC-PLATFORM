@@ -31,11 +31,10 @@ FALLBACK_MODELS = [
 
 
 def _candidate_models() -> list[str]:
-    """Return ordered unique models starting with the configured model."""
-    models = [settings.gemini_model] if settings.gemini_model else []
-    for model_name in FALLBACK_MODELS:
-        if model_name not in models:
-            models.append(model_name)
+    """Return ordered unique models, preferring fast hardcoded models first."""
+    models = list(FALLBACK_MODELS)
+    if settings.gemini_model and settings.gemini_model not in models:
+        models.append(settings.gemini_model)
     return models
 
 
@@ -75,7 +74,7 @@ def _call_once(
     )
     response = model.generate_content(
         prompt,
-        request_options={"retry": None, "timeout": 90},
+        request_options={"retry": None, "timeout": 25},
     )
     usage = response.usage_metadata
     return (

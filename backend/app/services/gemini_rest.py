@@ -10,7 +10,7 @@ def call_gemini(api_key: str, model: str, method: str, payload: dict) -> dict:
         response = requests.post(
             f'https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}',
             headers={'x-goog-api-key': api_key, 'Content-Type': 'application/json'},
-            json=payload, timeout=(10, 90),
+            json=payload, timeout=(10, 25),
         )
     except requests.exceptions.Timeout:
         raise HTTPException(status_code=504, detail='Gemini timed out while generating a response. Please try again.')
