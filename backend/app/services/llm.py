@@ -1,6 +1,8 @@
 """Gemini LLM wrapper — handles chat completions and structured outputs."""
 
 import google.generativeai as genai
+from fastapi import HTTPException
+from google.api_core.exceptions import DeadlineExceeded
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -56,7 +58,12 @@ def generate_response(
             try:
                 response = model.generate_content(
                     prompt,
-                    request_options={"retry": None, "timeout": 30},
+                    request_options={"retry": None, "timeout": 90},
+                )
+            except DeadlineExceeded:
+                raise HTTPException(
+                    status_code=504,
+                    detail="Gemini timed out while generating a response. Please try again.",
                 )
             except Exception as error:
                 raise_if_quota_error(error)
